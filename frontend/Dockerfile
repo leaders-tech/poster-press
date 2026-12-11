@@ -27,4 +27,5 @@ USER nginx
 
 EXPOSE 8080
 
-CMD ["nginx", "-g", "daemon off;"]
+# Start nginx directly. The image start script sometimes fails on tlfpaas with "resource temporarily unavailable".
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
