@@ -1,6 +1,15 @@
-# This file builds the production backend image for Docker and Dokploy.
+# This file builds the production image: it builds the frontend, then runs the backend that also serves the frontend files.
 # Edit this file when backend runtime packages, ports, or container startup rules change.
 # Copy a stage pattern here when you add another small Python service image.
+FROM node:25.6-alpine AS frontend
+
+WORKDIR /web
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend ./
+ENV VITE_BACKEND_URL=/api
+RUN npm run build
+
 FROM python:3.14-slim-trixie AS builder
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /uvx /bin/
@@ -30,6 +39,9 @@ RUN groupadd --gid 10001 app && \
 
 COPY --from=builder /opt/venv /opt/venv
 COPY --from=builder /app/backend /app/backend
+COPY --from=frontend /web/dist /app/static
+
+ENV STATIC_DIR=/app/static
 
 USER app
 

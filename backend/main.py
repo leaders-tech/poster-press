@@ -16,6 +16,7 @@ from backend.db.connection import open_db
 from backend.db.migrations import run_migrations
 from backend.http.middleware import cors_middleware, error_middleware, request_logging_middleware
 from backend.http.routes import setup_api_routes
+from backend.http.static import setup_static_routes
 from backend.logging_config import configure_logging
 
 LOGGER = logging.getLogger("backend.app")
@@ -54,6 +55,8 @@ def create_app(settings: Settings | None = None) -> web.Application:
     app[SETTINGS] = resolved_settings
 
     setup_api_routes(app)
+    if resolved_settings.static_dir is not None:
+        setup_static_routes(app, resolved_settings.static_dir)
 
     app.on_startup.append(on_startup)
     app.on_cleanup.append(on_cleanup)

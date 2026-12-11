@@ -34,3 +34,17 @@ async def test_prod_starts_with_nested_database(test_settings, tmp_path) -> None
         assert settings.db_path.exists()
     finally:
         await on_cleanup(app)
+
+
+@pytest.mark.asyncio
+async def test_backend_serves_the_built_frontend(aiohttp_client, test_settings, tmp_path) -> None:
+    static = tmp_path / "static"
+    (static / "assets").mkdir(parents=True)
+    (static / "index.html").write_text("<h1>Poster Press</h1>")
+    (static / "assets" / "app.js").write_text("console.log(1)")
+    client = await aiohttp_client(create_app(replace(test_settings, static_dir=static)))
+    assert "Poster Press" in await (await client.get("/p/abc123")).text()
+    assert "console.log" in await (await client.get("/assets/app.js")).text()
+    assert (await client.get("/api/health")).status == 200
+    assert (await client.get("/api/nope")).status == 404
+    assert "Poster Press" in await (await client.get("/../etc/passwd")).text()

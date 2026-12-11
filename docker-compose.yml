@@ -16,22 +16,10 @@ services:
     expose:
       - "8081"
     labels:
-      tlfpaas.route: "backend"
+      tlfpaas.route: "web"
     restart: unless-stopped
     volumes:
       - sqlite_data:/data
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    depends_on:
-      - backend
-    expose:
-      - "8080"
-    labels:
-      tlfpaas.route: "frontend"
-    restart: unless-stopped
 
 volumes:
   sqlite_data:

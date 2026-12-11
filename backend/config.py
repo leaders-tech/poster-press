@@ -24,6 +24,7 @@ class Settings:
     db_path: Path
     frontend_origin: str
     debug_logs: bool = True
+    static_dir: Path | None = None
 
     @property
     def allowed_origins(self) -> set[str]:
@@ -61,6 +62,7 @@ def load_settings() -> Settings:
         db_path=db_path,
         frontend_origin=frontend_origin,
         debug_logs=debug_logs,
+        static_dir=Path(os.environ["STATIC_DIR"]) if os.getenv("STATIC_DIR") else None,
     )
     validate_settings(settings)
     return settings
