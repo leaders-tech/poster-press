@@ -1,61 +1,66 @@
 /*
-This file shows the public home page for the starter app.
-Edit this file when the first page text, links, or starter hints change.
-Copy this file as a starting point when you add another public page.
+This file shows the home page: a big title, start buttons, and two moving rows of example posters.
+Edit this file when the home page text, buttons, or example rows change.
+Copy the section pattern here when you add another block to the home page.
 */
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { PosterCanvas } from "../features/poster/PosterCanvas";
+import { TEMPLATES, type Template } from "../features/poster/poster";
+
+function PosterRow({ items, reverse }: { items: Template[]; reverse?: boolean }) {
+  const navigate = useNavigate();
+  const doubled = [...items, ...items, ...items, ...items];
+  return (
+    <div className="marquee overflow-hidden py-3">
+      <div className={`marquee-track flex w-max gap-6 ${reverse ? "marquee-reverse" : ""}`}>
+        {doubled.map((template, index) => (
+          <button
+            key={`${template.id}-${index}`}
+            type="button"
+            aria-label={index < items.length ? `Use the ${template.name} template` : undefined}
+            aria-hidden={index >= items.length}
+            tabIndex={index >= items.length ? -1 : 0}
+            className="group w-44 shrink-0 text-left sm:w-52"
+            onClick={() => navigate(`/make?template=${template.id}`)}
+          >
+            <PosterCanvas
+              poster={template.poster}
+              className="rounded-xl shadow-2xl shadow-black/60 transition duration-300 group-hover:-translate-y-2 group-hover:rotate-[-2deg]"
+            />
+            <span className="mt-2 block text-sm font-semibold text-white/70 group-hover:text-white">{template.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function HomePage() {
+  const half = Math.ceil(TEMPLATES.length / 2);
   return (
-    <section className="grid gap-6 md:grid-cols-[1.3fr_0.9fr]">
-      <div className="rounded-3xl bg-slate-900 px-8 py-10 text-white shadow-xl shadow-slate-900/20">
-        <p className="mb-3 inline-flex rounded-full bg-white/10 px-3 py-1 text-sm">React + aiohttp + SQLite</p>
-        <h2 className="text-4xl font-semibold leading-tight">A small starter for PWA school projects.</h2>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-200">
-          This template includes login, admin access, notes, tests, migrations, and a WebSocket example. It stays simple on purpose.
+    <div className="-mx-4 pb-16">
+      <section className="px-4 pt-10 pb-8 text-center sm:pt-16">
+        <p className="mb-4 text-sm font-bold tracking-[0.3em] text-fuchsia-400 uppercase">No sign in. No design skills.</p>
+        <h2 className="font-[Anton] text-6xl leading-[0.95] text-white uppercase sm:text-8xl">
+          Make a <span className="text-lime-300">loud</span> poster
+          <br />
+          in one <span className="text-fuchsia-400">minute</span>
+        </h2>
+        <p className="mx-auto mt-6 max-w-xl text-lg text-white/70">
+          Pick a template, type your words, drag them around, swap colors, and share a link to your poster.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link className="rounded-full bg-sky-400 px-5 py-3 font-semibold text-slate-950" to="/login">
-            Open login page
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link to="/make" className="btn-primary">
+            Start making
+          </Link>
+          <Link to="/make?surprise=1" className="btn-ghost">
+            ✨ Surprise me
           </Link>
         </div>
-      </div>
-      <div className="rounded-3xl border border-slate-200/80 bg-white/80 p-8 shadow-lg shadow-slate-200/60">
-        {import.meta.env.DEV ? <DevUsers /> : <DeployedLoginHint />}
-      </div>
-    </section>
-  );
-}
-
-// Vite sets import.meta.env.DEV only for `make front`. Built apps (Docker, tlfpaas) never show demo passwords.
-function DevUsers() {
-  return (
-    <>
-      <h3 className="text-lg font-semibold text-slate-900">Default users in dev</h3>
-      <div className="mt-4 space-y-3 text-sm text-slate-700">
-        <div className="rounded-2xl bg-slate-50 p-4">
-          <p className="font-medium">Normal user</p>
-          <p>Username: user</p>
-          <p>Password: user</p>
-        </div>
-        <div className="rounded-2xl bg-slate-50 p-4">
-          <p className="font-medium">Admin user</p>
-          <p>Username: admin</p>
-          <p>Password: ADMIN_PASSWORD from .env (admin by default)</p>
-        </div>
-      </div>
-    </>
-  );
-}
-
-function DeployedLoginHint() {
-  return (
-    <>
-      <h3 className="text-lg font-semibold text-slate-900">How to log in</h3>
-      <p className="mt-4 text-sm text-slate-700">
-        Log in as <strong>admin</strong> with the password from the <code>ADMIN_PASSWORD</code> setting.
-      </p>
-    </>
+      </section>
+      <PosterRow items={TEMPLATES.slice(0, half)} />
+      <PosterRow items={TEMPLATES.slice(half)} reverse />
+    </div>
   );
 }

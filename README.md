@@ -1,4 +1,10 @@
-# Template PWA
+# Poster Press
+
+Make a poster with a headline, subtitle, themes, a color-swap button, fonts, patterns, and draggable texts. Save it and share a link. No sign in.
+
+This project started from the Template PWA below.
+
+## Template PWA
 
 This is a teaching template for school projects. It has a frontend (the part users see in a browser) and a backend (the server that stores data).
 

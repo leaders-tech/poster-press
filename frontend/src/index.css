@@ -1,15 +1,18 @@
 /*
-This file keeps the shared frontend CSS and small global style choices.
-Edit this file when global colors, fonts, or page-wide CSS rules change.
+This file keeps the shared frontend CSS: dark page colors, buttons, chips, and the moving poster rows.
+Edit this file when global colors, fonts, buttons, or page-wide CSS rules change.
 Copy a style pattern here when you add another shared global style block.
 */
 
 @import "tailwindcss";
 
 :root {
-  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
-  color: #0f172a;
-  background: radial-gradient(circle at top, rgba(111, 168, 255, 0.22), transparent 36%), linear-gradient(180deg, #eff6ff 0%, #f8fafc 52%, #e2e8f0 100%);
+  font-family: "Inter", "Segoe UI", sans-serif;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(217, 70, 239, 0.25), transparent 40%), radial-gradient(circle at 90% 20%, rgba(163, 230, 53, 0.14), transparent 35%),
+    #0b0a12;
+  background-attachment: fixed;
 }
 
 body {
@@ -30,4 +33,98 @@ button,
 input,
 textarea {
   font: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+.btn-primary,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 0.8rem 1.5rem;
+  font-weight: 800;
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
+
+.btn-primary {
+  background: #bef264;
+  color: #0b0a12;
+}
+
+.btn-primary:hover {
+  background: #d9f99d;
+  transform: translateY(-2px);
+}
+
+.btn-ghost {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.btn-primary:disabled,
+.btn-ghost:disabled {
+  opacity: 0.5;
+  transform: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: #ffffff;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.chip:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.chip-on {
+  border-color: #e879f9;
+  background: rgba(232, 121, 249, 0.18);
+}
+
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
+
+.marquee-reverse {
+  animation-direction: reverse;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
 }

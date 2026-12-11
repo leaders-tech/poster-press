@@ -11,12 +11,11 @@ from time import perf_counter
 
 from aiohttp import web
 
-from backend.app_keys import CURRENT_USER, SETTINGS
+from backend.app_keys import SETTINGS
 from backend.http.json_api import AppError, fail
 
 ERROR_LOGGER = logging.getLogger("backend.error")
 REQUEST_LOGGER = logging.getLogger("backend.request")
-EXPECTED_ANONYMOUS_401_PATHS = {"/api/auth/me", "/api/auth/refresh"}
 
 
 def add_cors_headers(request: web.Request, response: web.StreamResponse) -> web.StreamResponse:
@@ -52,12 +51,8 @@ async def request_logging_middleware(request: web.Request, handler):
     response = await handler(request)
     settings = request.app[SETTINGS]
     duration_ms = round((perf_counter() - started_at) * 1000)
-    user = request.get(CURRENT_USER)
-    user_part = f" user={user['id']}" if isinstance(user, dict) and "id" in user else ""
-    message = f"{request.method} {request.path} {response.status} {duration_ms}ms{user_part}"
+    message = f"{request.method} {request.path} {response.status} {duration_ms}ms"
 
-    if response.status == 401 and request.path in EXPECTED_ANONYMOUS_401_PATHS and user is None:
-        return response
     if response.status >= 500:
         REQUEST_LOGGER.error(message)
     elif settings.debug_logs:
