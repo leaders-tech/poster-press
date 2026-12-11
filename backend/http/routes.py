@@ -63,7 +63,10 @@ def clean_poster(raw: Any) -> dict[str, Any]:
                 raise bad(f"Text {key} must be a short string.")
         if item.get("color") not in ("fg", "accent"):
             raise bad("Text color must be fg or accent.")
-        poster["texts"].append({key: item[key] for key in ("id", "role", "text", "x", "y", "size", "font", "color")})
+        align = item.get("align", "center")
+        if align not in ("left", "center", "right"):
+            raise bad("Text align must be left, center, or right.")
+        poster["texts"].append({**{key: item[key] for key in ("id", "role", "text", "x", "y", "size", "font", "color")}, "align": align})
 
     shapes = raw.get("shapes", [])
     if not isinstance(shapes, list) or len(shapes) > MAX_SHAPES:
@@ -80,7 +83,13 @@ def clean_poster(raw: Any) -> dict[str, Any]:
                 raise bad(f"Shape {key} must be a short string.")
         if item.get("color") not in ("fg", "accent"):
             raise bad("Shape color must be fg or accent.")
-        poster["shapes"].append({key: item[key] for key in ("id", "kind", "x", "y", "size", "color")})
+        height = item.get("h", item["size"])
+        if not is_number(height) or not 0 <= height <= 200:
+            raise bad("Shape h must be a number from 0 to 200.")
+        front = item.get("front", False)
+        if not isinstance(front, bool):
+            raise bad("Shape front must be true or false.")
+        poster["shapes"].append({**{key: item[key] for key in ("id", "kind", "x", "y", "size", "color")}, "h": height, "front": front})
 
     poster_format = raw.get("format", "portrait")
     if poster_format not in FORMATS:

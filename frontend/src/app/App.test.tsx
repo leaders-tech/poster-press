@@ -47,10 +47,39 @@ describe("App routes", () => {
     renderApp("/make?template=party");
     await userEvent.click(screen.getByRole("button", { name: "Add star" }));
     expect(screen.getByTestId("poster").querySelectorAll('[data-role="shape"]')).toHaveLength(1);
-    await userEvent.click(screen.getByRole("button", { name: "Remove shape" }));
+    expect(screen.getByRole("button", { name: "Delete selected" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
     expect(screen.getByTestId("poster").querySelectorAll('[data-role="shape"]')).toHaveLength(0);
     await userEvent.click(screen.getByRole("button", { name: "Size Banner" }));
     expect(screen.getByTestId("poster").style.aspectRatio).toBe("16 / 9");
+  });
+
+  it("aligns the selected text and keeps the headline from being deleted", async () => {
+    renderApp("/make?template=party");
+    await userEvent.click(screen.getByLabelText("Headline"));
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Align left" }));
+    const headline = screen.getByTestId("poster").querySelector('[data-role="headline"]') as HTMLElement;
+    expect(headline.style.textAlign).toBe("left");
+    await userEvent.click(screen.getByRole("button", { name: "✛ Exact center of the poster" }));
+    expect(headline.style.left).toBe("50%");
+    expect(headline.style.top).toBe("50%");
+  });
+
+  it("stretches a shape with the width and height sliders and can change its kind", async () => {
+    renderApp("/make?template=party");
+    await userEvent.click(screen.getByRole("button", { name: "Add circle" }));
+    await userEvent.click(screen.getByRole("button", { name: "Change to arrow" }));
+    const shape = screen.getByTestId("poster").querySelector('[data-role="shape"] img') as HTMLImageElement;
+    expect(decodeURIComponent(shape.src)).toContain("M4 38");
+    expect(screen.getByLabelText("Height")).toBeInTheDocument();
+  });
+
+  it("deletes the selected shape with the Delete key", async () => {
+    renderApp("/make?template=party");
+    await userEvent.click(screen.getByRole("button", { name: "Add heart" }));
+    await userEvent.keyboard("{Delete}");
+    expect(screen.getByTestId("poster").querySelectorAll('[data-role="shape"]')).toHaveLength(0);
   });
 
   it("shows the not found page for unknown addresses", () => {

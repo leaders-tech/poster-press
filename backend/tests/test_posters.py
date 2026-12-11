@@ -16,10 +16,10 @@ def make_poster(**changes):
         "accent": "#ff3366",
         "pattern": "dots",
         "texts": [
-            {"id": "h", "role": "headline", "text": "Big party", "x": 50, "y": 30, "size": 14, "font": "Anton", "color": "fg"},
-            {"id": "s", "role": "subtitle", "text": "Friday 6 pm", "x": 50, "y": 60, "size": 5, "font": "Inter", "color": "accent"},
+            {"id": "h", "role": "headline", "text": "Big party", "x": 50, "y": 30, "size": 14, "font": "Anton", "color": "fg", "align": "left"},
+            {"id": "s", "role": "subtitle", "text": "Friday 6 pm", "x": 50, "y": 60, "size": 5, "font": "Inter", "color": "accent", "align": "center"},
         ],
-        "shapes": [{"id": "s1", "kind": "star", "x": 20, "y": 80, "size": 25, "color": "accent"}],
+        "shapes": [{"id": "s1", "kind": "star", "x": 20, "y": 80, "size": 25, "h": 120, "color": "accent", "front": True}],
         "format": "landscape",
     }
     poster.update(changes)
@@ -72,6 +72,8 @@ async def test_missing_poster_is_404(client) -> None:
         {"accent": None},
         {"pattern": 5},
         {"format": "huge"},
+        {"texts": [{"id": "h", "role": "headline", "text": "Hi", "x": 50, "y": 50, "size": 10, "font": "Anton", "color": "fg", "align": "middle"}]},
+        {"shapes": [{"id": "s", "kind": "star", "x": 50, "y": 50, "size": 10, "h": 300, "color": "fg"}]},
         {"shapes": "star"},
         {"shapes": [{"id": "s", "kind": "star", "x": 500, "y": 50, "size": 10, "color": "fg"}]},
         {"shapes": [{"id": "s", "kind": "star", "x": 50, "y": 50, "size": 10, "color": "pink"}]},
@@ -99,3 +101,16 @@ async def test_old_posters_without_shapes_get_defaults(client) -> None:
     loaded = (await (await client.post("/api/posters/get", json={"id": poster_id})).json())["data"]["poster"]
     assert loaded["shapes"] == []
     assert loaded["format"] == "portrait"
+
+
+@pytest.mark.asyncio
+async def test_missing_align_and_height_get_defaults(client) -> None:
+    poster = make_poster()
+    del poster["texts"][0]["align"]
+    del poster["shapes"][0]["h"]
+    save = await client.post("/api/posters/save", json={"poster": poster})
+    poster_id = (await save.json())["data"]["id"]
+    loaded = (await (await client.post("/api/posters/get", json={"id": poster_id})).json())["data"]["poster"]
+    assert loaded["texts"][0]["align"] == "center"
+    assert loaded["shapes"][0]["h"] == loaded["shapes"][0]["size"]
+    assert loaded["shapes"][0]["front"] is True

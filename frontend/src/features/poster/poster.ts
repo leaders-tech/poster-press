@@ -13,6 +13,7 @@ export type PosterText = {
   size: number; // percent of poster width
   font: string;
   color: "fg" | "accent";
+  align?: "left" | "center" | "right"; // how lines line up inside the text block
 };
 
 export type PosterShape = {
@@ -20,8 +21,10 @@ export type PosterShape = {
   kind: string;
   x: number; // 0..100, percent of poster width
   y: number; // 0..100, percent of poster height
-  size: number; // percent of poster width
+  size: number; // width, percent of poster width
+  h?: number; // height, percent of poster width (missing = same as width)
   color: "fg" | "accent";
+  front?: boolean; // true = drawn over the texts, false = behind them
 };
 
 export type Poster = {
@@ -348,7 +351,7 @@ function starPoints(points: number, outer: number, inner: number): string {
 export function shapeSvg(kind: string, color: string): string {
   const shapes: Record<string, string> = {
     circle: `<circle cx="50" cy="50" r="48"/>`,
-    ring: `<circle cx="50" cy="50" r="42" fill="none" stroke="${color}" stroke-width="12"/>`,
+    ring: `<path fill-rule="evenodd" d="M2 50 A48 48 0 1 0 98 50 A48 48 0 1 0 2 50 Z M16 50 A34 34 0 1 0 84 50 A34 34 0 1 0 16 50 Z"/>`,
     square: `<rect x="4" y="4" width="92" height="92" rx="6"/>`,
     triangle: `<path d="M50 4 L96 92 L4 92 Z"/>`,
     star: `<polygon points="${starPoints(5, 49, 20)}"/>`,
@@ -357,7 +360,8 @@ export function shapeSvg(kind: string, color: string): string {
     arrow: `<path d="M4 38 H58 V12 L96 50 L58 88 V62 H4 Z"/>`,
     badge: `<polygon points="${starPoints(16, 49, 40)}"/>`,
   };
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="${color}">${shapes[kind] ?? shapes.circle}</g></svg>`;
+  // preserveAspectRatio="none" lets a shape stretch: a circle becomes an oval, an arrow gets longer.
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="${color}">${shapes[kind] ?? shapes.circle}</g></svg>`;
 }
 
 export function shapeUrl(kind: string, color: string): string {
@@ -391,6 +395,6 @@ export function changeFormat(poster: Poster, format: string): Poster {
     ...poster,
     format,
     texts: poster.texts.map((item) => ({ ...item, size: round(item.size) })),
-    shapes: (poster.shapes ?? []).map((item) => ({ ...item, size: round(item.size) })),
+    shapes: (poster.shapes ?? []).map((item) => ({ ...item, size: round(item.size), h: round(item.h ?? item.size) })),
   };
 }
