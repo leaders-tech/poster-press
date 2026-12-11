@@ -109,10 +109,12 @@ export function EditorPage() {
 
   /* Move or resize a text or a shape. Texts have no height, so h only changes shapes. */
   const updateItem = (id: string, change: ItemChange) => {
+    // Keep only the values that are really set, so a missing x does not wipe the old x.
+    const set = Object.fromEntries(Object.entries(change).filter(([, value]) => value !== undefined)) as ItemChange;
     setPoster((current) => ({
       ...current,
       texts: current.texts.map((item) => (item.id === id ? { ...item, x: change.x ?? item.x, y: change.y ?? item.y, size: change.size ?? item.size } : item)),
-      shapes: (current.shapes ?? []).map((item) => (item.id === id ? { ...item, ...change } : item)),
+      shapes: (current.shapes ?? []).map((item) => (item.id === id ? { ...item, ...set } : item)),
     }));
   };
 

@@ -109,3 +109,19 @@ test("text can line up on the left and sit right against the right edge", async 
   const box = (await headline.boundingBox())!;
   expect(Math.abs(box.x + box.width - (posterBox.x + posterBox.width))).toBeLessThan(1.5);
 });
+
+test("a shape moved with the position buttons is saved and shown on the link", async ({ page }) => {
+  await page.goto("/make?template=wanted");
+  await page.getByRole("button", { name: "Add star" }).click();
+  await page.getByRole("button", { name: "⤒ Top edge" }).click();
+  await page.getByRole("button", { name: "⇤ Left edge" }).click();
+  await page.getByRole("button", { name: "Save and get link" }).click();
+  await expect(page).toHaveURL(/\/p\/[\w-]+$/);
+  const poster = page.getByTestId("poster");
+  const star = poster.locator('[data-role="shape"]');
+  await expect(star).toHaveCount(1);
+  const posterBox = (await poster.boundingBox())!;
+  const starBox = (await star.boundingBox())!;
+  expect(Math.abs(starBox.x - posterBox.x)).toBeLessThan(1);
+  expect(Math.abs(starBox.y - posterBox.y)).toBeLessThan(1);
+});
