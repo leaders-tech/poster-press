@@ -4,10 +4,9 @@ Edit this file when the PNG size or the way texts and patterns are drawn changes
 Do not copy this file. Change it when the download feature changes.
 */
 
-import { fontWeight, patternUrl, type Poster } from "./poster";
+import { fontWeight, formatOf, patternUrl, shapeUrl, type Poster } from "./poster";
 
 const WIDTH = 1200;
-const HEIGHT = 1600;
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -20,6 +19,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 export async function drawPoster(poster: Poster): Promise<HTMLCanvasElement> {
   await document.fonts.ready;
+  const HEIGHT = Math.round((WIDTH * formatOf(poster).h) / formatOf(poster).w);
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
@@ -28,6 +28,11 @@ export async function drawPoster(poster: Poster): Promise<HTMLCanvasElement> {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   if (poster.pattern !== "none") {
     ctx.drawImage(await loadImage(patternUrl(poster.pattern, poster.accent)), 0, 0, WIDTH, HEIGHT);
+  }
+  for (const shape of poster.shapes ?? []) {
+    const side = (shape.size / 100) * WIDTH;
+    const image = await loadImage(shapeUrl(shape.kind, shape.color === "accent" ? poster.accent : poster.fg));
+    ctx.drawImage(image, (shape.x / 100) * WIDTH - side / 2, (shape.y / 100) * HEIGHT - side / 2, side, side);
   }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";

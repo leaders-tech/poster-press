@@ -18,6 +18,8 @@ from backend.http.json_api import AppError, ok, read_json
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 MAX_TEXTS = 20
 MAX_TEXT_LENGTH = 200
+MAX_SHAPES = 20
+FORMATS = {"portrait", "story", "square", "landscape", "banner"}
 
 
 def bad(message: str) -> AppError:
@@ -62,6 +64,28 @@ def clean_poster(raw: Any) -> dict[str, Any]:
         if item.get("color") not in ("fg", "accent"):
             raise bad("Text color must be fg or accent.")
         poster["texts"].append({key: item[key] for key in ("id", "role", "text", "x", "y", "size", "font", "color")})
+
+    shapes = raw.get("shapes", [])
+    if not isinstance(shapes, list) or len(shapes) > MAX_SHAPES:
+        raise bad(f"Poster can have at most {MAX_SHAPES} shapes.")
+    poster["shapes"] = []
+    for item in shapes:
+        if not isinstance(item, dict):
+            raise bad("Each shape must be an object.")
+        for key in ("x", "y", "size"):
+            if not is_number(item.get(key)) or not 0 <= item[key] <= 100:
+                raise bad(f"Shape {key} must be a number from 0 to 100.")
+        for key in ("id", "kind"):
+            if not isinstance(item.get(key), str) or len(item[key]) > 40:
+                raise bad(f"Shape {key} must be a short string.")
+        if item.get("color") not in ("fg", "accent"):
+            raise bad("Shape color must be fg or accent.")
+        poster["shapes"].append({key: item[key] for key in ("id", "kind", "x", "y", "size", "color")})
+
+    poster_format = raw.get("format", "portrait")
+    if poster_format not in FORMATS:
+        raise bad("Unknown poster size.")
+    poster["format"] = poster_format
 
     if not any(item["role"] == "headline" and item["text"].strip() for item in poster["texts"]):
         raise bad("Write a headline first.")

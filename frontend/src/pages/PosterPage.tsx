@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PosterCanvas } from "../features/poster/PosterCanvas";
 import { downloadPoster } from "../features/poster/download";
-import type { Poster } from "../features/poster/poster";
+import { formatOf, type Poster } from "../features/poster/poster";
 import { postJson } from "../shared/api";
 
 export function PosterPage() {
@@ -54,7 +54,7 @@ export function PosterPage() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <div className="mx-auto w-full max-w-[560px]">
+      <div className={`mx-auto w-full ${poster && formatOf(poster).w > formatOf(poster).h ? "max-w-[760px]" : "max-w-[560px]"}`}>
         {poster ? (
           <PosterCanvas poster={poster} className="rounded-2xl shadow-2xl shadow-black/70" testId="poster" />
         ) : (

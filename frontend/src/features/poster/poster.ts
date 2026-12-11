@@ -15,12 +15,23 @@ export type PosterText = {
   color: "fg" | "accent";
 };
 
+export type PosterShape = {
+  id: string;
+  kind: string;
+  x: number; // 0..100, percent of poster width
+  y: number; // 0..100, percent of poster height
+  size: number; // percent of poster width
+  color: "fg" | "accent";
+};
+
 export type Poster = {
   bg: string;
   fg: string;
   accent: string;
   pattern: string;
   texts: PosterText[];
+  shapes?: PosterShape[];
+  format?: string;
 };
 
 export type Template = { id: string; name: string; poster: Poster };
@@ -36,6 +47,14 @@ export const FONTS: { family: string; weight: number }[] = [
   { family: "Permanent Marker", weight: 400 },
   { family: "Space Mono", weight: 700 },
   { family: "Inter", weight: 800 },
+  { family: "Bangers", weight: 400 },
+  { family: "Lobster", weight: 400 },
+  { family: "Abril Fatface", weight: 400 },
+  { family: "Press Start 2P", weight: 400 },
+  { family: "Shrikhand", weight: 400 },
+  { family: "Righteous", weight: 400 },
+  { family: "Orbitron", weight: 900 },
+  { family: "Caveat", weight: 700 },
 ];
 
 export function fontWeight(family: string): number {
@@ -48,7 +67,25 @@ export const THEMES: { name: string; bg: string; fg: string; accent: string }[] 
   { name: "Neon", bg: "#0d0d0d", fg: "#39ff14", accent: "#ff2bd6" },
 ];
 
-export const PATTERNS = ["none", "dots", "stripes", "grid", "sun", "burst", "waves", "frame"];
+/* Extra color sets. The three THEMES above are the main ones from the task card. */
+export const PALETTES: { bg: string; fg: string; accent: string }[] = [
+  { bg: "#fefae0", fg: "#283618", accent: "#bc6c25" },
+  { bg: "#14213d", fg: "#fca311", accent: "#e5e5e5" },
+  { bg: "#ffbe0b", fg: "#3a0ca3", accent: "#ff006e" },
+  { bg: "#e63946", fg: "#f1faee", accent: "#1d3557" },
+  { bg: "#2d00f7", fg: "#f2f2f2", accent: "#ff9e00" },
+  { bg: "#cdb4db", fg: "#22223b", accent: "#ff006e" },
+  { bg: "#006d77", fg: "#edf6f9", accent: "#ffddd2" },
+  { bg: "#000000", fg: "#ffffff", accent: "#ff3c00" },
+  { bg: "#f72585", fg: "#fff3b0", accent: "#4cc9f0" },
+  { bg: "#606c38", fg: "#fefae0", accent: "#dda15e" },
+  { bg: "#ffffff", fg: "#111111", accent: "#0057ff" },
+  { bg: "#3c096c", fg: "#ff9e00", accent: "#9d4edd" },
+];
+
+export const PATTERNS = ["none", "dots", "stripes", "grid", "sun", "burst", "waves", "frame", "checker", "zigzag", "confetti", "halftone", "rings", "glow"];
+
+export const SHAPES = ["circle", "ring", "square", "triangle", "star", "heart", "bolt", "arrow", "badge"];
 
 let nextId = 0;
 export function newTextId(): string {
@@ -215,6 +252,7 @@ export function surprise(poster: Poster, random: () => number = Math.random): Po
     random,
   );
   return {
+    ...poster,
     bg,
     fg,
     accent,
@@ -260,11 +298,99 @@ export function patternSvg(pattern: string, color: string): string {
   } else if (pattern === "frame") {
     parts.push(`<rect x="10" y="10" width="280" height="380" fill="none" stroke="${color}" stroke-width="5"/>`);
     parts.push(`<rect x="20" y="20" width="260" height="360" fill="none" stroke="${color}" stroke-width="1.5"/>`);
+  } else if (pattern === "checker") {
+    for (let x = 0; x < 300; x += 25) for (let y = 0; y < 400; y += 25) if ((x + y) % 50 === 0) parts.push(`<rect x="${x}" y="${y}" width="25" height="25"/>`);
+  } else if (pattern === "zigzag") {
+    for (let y = 15; y < 420; y += 32) {
+      let d = `M-15 ${y}`;
+      for (let x = 0; x <= 330; x += 30) d += ` L${x} ${y - 12} L${x + 15} ${y}`;
+      parts.push(`<path d="${d}" fill="none" stroke="${color}" stroke-width="5"/>`);
+    }
+  } else if (pattern === "confetti") {
+    let seed = 7;
+    const rand = () => {
+      seed = (seed * 9301 + 49297) % 233280;
+      return seed / 233280;
+    };
+    for (let i = 0; i < 90; i += 1) {
+      const x = Math.round(rand() * 300);
+      const y = Math.round(rand() * 400);
+      parts.push(`<rect x="${x}" y="${y}" width="10" height="4" rx="2" transform="rotate(${Math.round(rand() * 180)} ${x} ${y})"/>`);
+    }
+  } else if (pattern === "halftone") {
+    for (let x = 8; x < 300; x += 16) for (let y = 8; y < 400; y += 16) parts.push(`<circle cx="${x}" cy="${y}" r="${(0.5 + (y / 400) * 7).toFixed(1)}"/>`);
+  } else if (pattern === "rings") {
+    for (let r = 20; r < 330; r += 24) parts.push(`<circle cx="150" cy="200" r="${r}" fill="none" stroke="${color}" stroke-width="6"/>`);
+  } else if (pattern === "glow") {
+    parts.push(
+      `<defs><radialGradient id="g"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient></defs><ellipse cx="150" cy="190" rx="230" ry="260" fill="url(#g)"/>`,
+    );
   }
-  const opacity = pattern === "frame" ? 1 : 0.28;
+  const opacity = pattern === "frame" ? 1 : pattern === "glow" ? 0.7 : 0.28;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" preserveAspectRatio="none"><g fill="${color}" opacity="${opacity}">${parts.join("")}</g></svg>`;
 }
 
 export function patternUrl(pattern: string, color: string): string {
   return `data:image/svg+xml,${encodeURIComponent(patternSvg(pattern, color))}`;
+}
+
+function starPoints(points: number, outer: number, inner: number): string {
+  const list: string[] = [];
+  for (let i = 0; i < points * 2; i += 1) {
+    const radius = i % 2 === 0 ? outer : inner;
+    const angle = (i / (points * 2)) * Math.PI * 2 - Math.PI / 2;
+    list.push(`${(50 + Math.cos(angle) * radius).toFixed(1)},${(50 + Math.sin(angle) * radius).toFixed(1)}`);
+  }
+  return list.join(" ");
+}
+
+/* One shape as a square SVG picture. Used on screen, on buttons, and in the PNG download. */
+export function shapeSvg(kind: string, color: string): string {
+  const shapes: Record<string, string> = {
+    circle: `<circle cx="50" cy="50" r="48"/>`,
+    ring: `<circle cx="50" cy="50" r="42" fill="none" stroke="${color}" stroke-width="12"/>`,
+    square: `<rect x="4" y="4" width="92" height="92" rx="6"/>`,
+    triangle: `<path d="M50 4 L96 92 L4 92 Z"/>`,
+    star: `<polygon points="${starPoints(5, 49, 20)}"/>`,
+    heart: `<path d="M50 92 C 10 62 0 36 18 18 C 33 5 47 13 50 26 C 53 13 67 5 82 18 C 100 36 90 62 50 92 Z"/>`,
+    bolt: `<path d="M60 2 L16 56 H46 L36 98 L84 40 H54 Z"/>`,
+    arrow: `<path d="M4 38 H58 V12 L96 50 L58 88 V62 H4 Z"/>`,
+    badge: `<polygon points="${starPoints(16, 49, 40)}"/>`,
+  };
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="${color}">${shapes[kind] ?? shapes.circle}</g></svg>`;
+}
+
+export function shapeUrl(kind: string, color: string): string {
+  return `data:image/svg+xml,${encodeURIComponent(shapeSvg(kind, color))}`;
+}
+
+/* Poster sizes. w and h are the sides ratio, like 3:4. */
+export const FORMATS: Record<string, { name: string; w: number; h: number }> = {
+  portrait: { name: "Poster", w: 3, h: 4 },
+  story: { name: "Story", w: 9, h: 16 },
+  square: { name: "Square", w: 1, h: 1 },
+  landscape: { name: "Wide", w: 4, h: 3 },
+  banner: { name: "Banner", w: 16, h: 9 },
+};
+
+export function formatOf(poster: Poster): { name: string; w: number; h: number } {
+  return FORMATS[poster.format ?? "portrait"] ?? FORMATS.portrait;
+}
+
+/* How big text should be on this size, compared to the normal 3:4 poster. Text is measured in % of width. */
+function textScale(format: string): number {
+  const { w, h } = FORMATS[format] ?? FORMATS.portrait;
+  return Math.min(1, h / w / (4 / 3));
+}
+
+/* Change the poster size and shrink or grow texts and shapes so they still fit. */
+export function changeFormat(poster: Poster, format: string): Poster {
+  const ratio = textScale(format) / textScale(poster.format ?? "portrait");
+  const round = (value: number) => Math.round(Math.min(100, value * ratio) * 10) / 10;
+  return {
+    ...poster,
+    format,
+    texts: poster.texts.map((item) => ({ ...item, size: round(item.size) })),
+    shapes: (poster.shapes ?? []).map((item) => ({ ...item, size: round(item.size) })),
+  };
 }

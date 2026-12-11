@@ -23,7 +23,7 @@ describe("App routes", () => {
   it("shows the home page with templates to pick", () => {
     renderApp("/");
     expect(screen.getByRole("link", { name: "Start making" })).toHaveAttribute("href", "/make");
-    expect(screen.getByRole("button", { name: "Use the Wanted template" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use the Wanted tall template" })).toBeInTheDocument();
   });
 
   it("opens the chosen template in the editor and updates the poster while typing", async () => {
@@ -41,6 +41,16 @@ describe("App routes", () => {
     expect(screen.getByTestId("poster")).toHaveTextContent("New text");
     await userEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(screen.getByTestId("poster")).not.toHaveTextContent("New text");
+  });
+
+  it("adds a shape and changes the poster size", async () => {
+    renderApp("/make?template=party");
+    await userEvent.click(screen.getByRole("button", { name: "Add star" }));
+    expect(screen.getByTestId("poster").querySelectorAll('[data-role="shape"]')).toHaveLength(1);
+    await userEvent.click(screen.getByRole("button", { name: "Remove shape" }));
+    expect(screen.getByTestId("poster").querySelectorAll('[data-role="shape"]')).toHaveLength(0);
+    await userEvent.click(screen.getByRole("button", { name: "Size Banner" }));
+    expect(screen.getByTestId("poster").style.aspectRatio).toBe("16 / 9");
   });
 
   it("shows the not found page for unknown addresses", () => {

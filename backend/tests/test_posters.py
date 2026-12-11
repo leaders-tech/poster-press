@@ -19,6 +19,8 @@ def make_poster(**changes):
             {"id": "h", "role": "headline", "text": "Big party", "x": 50, "y": 30, "size": 14, "font": "Anton", "color": "fg"},
             {"id": "s", "role": "subtitle", "text": "Friday 6 pm", "x": 50, "y": 60, "size": 5, "font": "Inter", "color": "accent"},
         ],
+        "shapes": [{"id": "s1", "kind": "star", "x": 20, "y": 80, "size": 25, "color": "accent"}],
+        "format": "landscape",
     }
     poster.update(changes)
     return poster
@@ -69,6 +71,10 @@ async def test_missing_poster_is_404(client) -> None:
         {"fg": "#12345"},
         {"accent": None},
         {"pattern": 5},
+        {"format": "huge"},
+        {"shapes": "star"},
+        {"shapes": [{"id": "s", "kind": "star", "x": 500, "y": 50, "size": 10, "color": "fg"}]},
+        {"shapes": [{"id": "s", "kind": "star", "x": 50, "y": 50, "size": 10, "color": "pink"}]},
         {"texts": []},
         {"texts": "hello"},
         {"texts": [{"id": "h", "role": "headline", "text": "   ", "x": 50, "y": 50, "size": 10, "font": "Anton", "color": "fg"}]},
@@ -81,3 +87,15 @@ async def test_missing_poster_is_404(client) -> None:
 async def test_bad_posters_are_rejected(client, origin_headers, changes) -> None:
     response = await client.post("/api/posters/save", json={"poster": make_poster(**changes)}, headers=origin_headers)
     assert response.status == 400
+
+
+@pytest.mark.asyncio
+async def test_old_posters_without_shapes_get_defaults(client) -> None:
+    poster = make_poster()
+    del poster["shapes"]
+    del poster["format"]
+    save = await client.post("/api/posters/save", json={"poster": poster})
+    poster_id = (await save.json())["data"]["id"]
+    loaded = (await (await client.post("/api/posters/get", json={"id": poster_id})).json())["data"]["poster"]
+    assert loaded["shapes"] == []
+    assert loaded["format"] == "portrait"

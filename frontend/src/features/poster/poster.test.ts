@@ -5,7 +5,7 @@ Copy a test here when you add another poster helper.
 */
 
 import { describe, expect, it } from "vitest";
-import { PATTERNS, TEMPLATES, THEMES, applyTheme, patternSvg, surprise, swapColors, templatePoster } from "./poster";
+import { PATTERNS, SHAPES, changeFormat, shapeSvg, TEMPLATES, THEMES, applyTheme, patternSvg, surprise, swapColors, templatePoster } from "./poster";
 
 describe("poster helpers", () => {
   it("swap gives the text the old background color", () => {
@@ -46,5 +46,17 @@ describe("poster helpers", () => {
 
   it("every pattern makes an svg picture", () => {
     for (const pattern of PATTERNS) expect(patternSvg(pattern, "#ff0000")).toContain("<svg");
+  });
+
+  it("every shape makes an svg picture", () => {
+    for (const kind of SHAPES) expect(shapeSvg(kind, "#ff0000")).toContain("<svg");
+  });
+
+  it("shrinks text when the poster becomes wide and grows it back", () => {
+    const poster = templatePoster("party");
+    const wide = changeFormat(poster, "banner");
+    expect(wide.format).toBe("banner");
+    expect(wide.texts[0].size).toBeLessThan(poster.texts[0].size);
+    expect(changeFormat(wide, "portrait").texts[0].size).toBeCloseTo(poster.texts[0].size, 0);
   });
 });
